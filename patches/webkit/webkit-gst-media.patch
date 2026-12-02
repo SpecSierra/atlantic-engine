@@ -66,7 +66,7 @@ diff --git a/Source/WebCore/html/HTMLMediaElement.cpp b/Source/WebCore/html/HTML
 diff --git a/Source/WebCore/platform/graphics/gstreamer/GStreamerCommon.cpp b/Source/WebCore/platform/graphics/gstreamer/GStreamerCommon.cpp
 --- a/Source/WebCore/platform/graphics/gstreamer/GStreamerCommon.cpp
 +++ b/Source/WebCore/platform/graphics/gstreamer/GStreamerCommon.cpp
-@@ -1195,6 +1195,16 @@ bool gstElementFactoryEquals(GstElement* element, ASCIILiteral name)
+@@ -1200,6 +1200,16 @@ bool gstElementFactoryEquals(GstElement* element, ASCIILiteral name)
  
  GstElement* /* (transfer floating) */ createAutoAudioSink(const String& role)
  {
@@ -83,7 +83,7 @@ diff --git a/Source/WebCore/platform/graphics/gstreamer/GStreamerCommon.cpp b/So
      auto* audioSink = makeGStreamerElement("autoaudiosink"_s);
      g_signal_connect_data(audioSink, "child-added", G_CALLBACK(+[](GstChildProxy*, GObject* object, gchar*, gpointer userData) {
          auto* role = reinterpret_cast<StringImpl*>(userData);
-@@ -1210,7 +1220,24 @@ IGNORE_WARNINGS_END
+@@ -1215,7 +1225,24 @@ IGNORE_WARNINGS_END
              auto& clientName = getApplicationName();
              g_object_set(object, "client-name", clientName.ascii().data(), nullptr);
          }
@@ -112,9 +112,9 @@ diff --git a/Source/WebCore/platform/graphics/gstreamer/GStreamerCommon.cpp b/So
 diff --git a/Source/WebCore/platform/graphics/gstreamer/MediaPlayerPrivateGStreamer.cpp b/Source/WebCore/platform/graphics/gstreamer/MediaPlayerPrivateGStreamer.cpp
 --- a/Source/WebCore/platform/graphics/gstreamer/MediaPlayerPrivateGStreamer.cpp
 +++ b/Source/WebCore/platform/graphics/gstreamer/MediaPlayerPrivateGStreamer.cpp
-@@ -2792,6 +2792,30 @@ void MediaPlayerPrivateGStreamer::configureElement(GstElement* element)
+@@ -2789,6 +2789,30 @@ void MediaPlayerPrivateGStreamer::configureElement(GstElement* element)
      if (gst_check_version(1, 22, 0) && startsWith(name.span(), "urisourcebin"_s) && (isBlob || isMediaSource() || isMediaStreamPlayer()))
-         g_object_set(element, "use-buffering", FALSE, "parse-streams", !isMediaStreamPlayer(), nullptr);
+         g_object_set(element, "use-buffering", FALSE, "parse-streams", TRUE, nullptr);
  
 +    // HLS/DASH child fetches (variant playlists, media segments) are done by
 +    // souphttpsrc elements the adaptive demuxer creates internally, bypassing
@@ -143,7 +143,7 @@ diff --git a/Source/WebCore/platform/graphics/gstreamer/MediaPlayerPrivateGStrea
      if (startsWith(name.span(), "parsebin"_s))
          configureParsebin(element);
  
-@@ -2805,9 +2829,13 @@ void MediaPlayerPrivateGStreamer::configureElement(GstElement* element)
+@@ -2802,9 +2826,13 @@ void MediaPlayerPrivateGStreamer::configureElement(GstElement* element)
      // configure urisourcebin to setup a ring buffer so that downstream demuxers operate in pull
      // mode. Some demuxers (matroskademux) don't work as well in push mode.
      if (startsWith(name.span(), "urisourcebin"_s) && !m_isLegacyPlaybin && m_preload == MediaPlayer::Preload::Auto) {
@@ -160,7 +160,7 @@ diff --git a/Source/WebCore/platform/graphics/gstreamer/MediaPlayerPrivateGStrea
              g_object_set(element, "download", TRUE, nullptr);
      }
  
-@@ -2816,8 +2844,13 @@ void MediaPlayerPrivateGStreamer::configureElement(GstElement* element)
+@@ -2813,8 +2841,13 @@ void MediaPlayerPrivateGStreamer::configureElement(GstElement* element)
          webkitGstTraceProcessingTimeForElement(element);
  
      // This will set the multiqueue size to the default value.
@@ -176,7 +176,7 @@ diff --git a/Source/WebCore/platform/graphics/gstreamer/MediaPlayerPrivateGStrea
  
      if (classifiers.contains("Decoder"_s)) {
          if (classifiers.contains("Video"_s))
-@@ -2835,8 +2868,13 @@ void MediaPlayerPrivateGStreamer::configureElement(GstElement* element)
+@@ -2832,8 +2865,13 @@ void MediaPlayerPrivateGStreamer::configureElement(GstElement* element)
          return;
      }
  

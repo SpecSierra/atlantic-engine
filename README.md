@@ -7,7 +7,7 @@ repo `SpecSierra/atlantic-browser`; the two ship together.
 | | |
 |---|---|
 | Sailfish OS target | **5.1.0.11** (Pispala) |
-| WPE WebKit | **2.54.2** |
+| WPE WebKit | **2.54.4** |
 | Atlantic Browser | **1.7.0** |
 | Local patches | 49 ([patches/SERIES.md](patches/SERIES.md)) |
 | Builds | CI only — push to `master` |

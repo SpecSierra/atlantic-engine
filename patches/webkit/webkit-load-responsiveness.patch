@@ -106,8 +106,8 @@ diff --git a/Source/WebKit/UIProcess/API/wpe/PageClientImpl.cpp b/Source/WebKit/
 +
      if (wasEventHandled) {
  #if ENABLE(WPE_PLATFORM)
-         // If the touch event was handled, we must interrupt any gesture detection sequence ongoing so that gestures
-@@ -272,9 +283,19 @@ void PageClientImpl::doneWithTouchEvent(const WebTouchEvent& touchEvent, bool wa
+         if (!m_view.wpeView())
+@@ -285,9 +296,19 @@ void PageClientImpl::doneWithTouchEvent(const WebTouchEvent& touchEvent, bool wa
      if (!touchPoint || touchPoint->type == wpe_input_touch_event_type_null)
          return;
  
@@ -127,7 +127,7 @@ diff --git a/Source/WebKit/UIProcess/API/wpe/PageClientImpl.cpp b/Source/WebKit/
      auto generatedEvent = touchGestureController.handleEvent(touchPoint);
      WTF::switchOn(generatedEvent,
          [](TouchGestureController::NoEvent&) { },
-@@ -302,7 +323,23 @@ void PageClientImpl::doneWithTouchEvent(const WebTouchEvent& touchEvent, bool wa
+@@ -315,7 +336,23 @@ void PageClientImpl::doneWithTouchEvent(const WebTouchEvent& touchEvent, bool wa
          [&](TouchGestureController::ContextMenuEvent&) {
              // FIXME: Generate contextmenuevent without accidentally generating mouseup/mousedown events
          },
@@ -163,7 +163,7 @@ diff --git a/Source/WebKit/UIProcess/API/wpe/WPEWebViewLegacy.cpp b/Source/WebKi
  #include <WebCore/SystemSettings.h>
  #include <wpe/wpe.h>
  #include <wtf/NeverDestroyed.h>
-@@ -227,9 +228,42 @@ ViewLegacy::ViewLegacy(struct wpe_view_backend* backend, const API::PageConfigur
+@@ -231,9 +232,42 @@ ViewLegacy::ViewLegacy(struct wpe_view_backend* backend, const API::PageConfigur
  
              WebKit::NativeWebTouchEvent touchEvent(event, page.deviceScaleFactor());
  
@@ -207,7 +207,7 @@ diff --git a/Source/WebKit/UIProcess/API/wpe/WPEWebViewLegacy.cpp b/Source/WebKi
              if (touchGestureController.gesturedEvent() == TouchGestureController::GesturedEvent::Axis) {
                  bool handledThroughGestureController = false;
  
-@@ -253,7 +287,54 @@ ViewLegacy::ViewLegacy(struct wpe_view_backend* backend, const API::PageConfigur
+@@ -257,7 +291,54 @@ ViewLegacy::ViewLegacy(struct wpe_view_backend* backend, const API::PageConfigur
                      });
              }
  
@@ -262,7 +262,7 @@ diff --git a/Source/WebKit/UIProcess/API/wpe/WPEWebViewLegacy.cpp b/Source/WebKi
  #endif
          },
          // padding
-@@ -302,6 +383,26 @@ ViewLegacy::ViewLegacy(struct wpe_view_backend* backend, const API::PageConfigur
+@@ -306,6 +387,26 @@ ViewLegacy::ViewLegacy(struct wpe_view_backend* backend, const API::PageConfigur
      viewsVector().append(this);
  }
  

@@ -33,7 +33,7 @@
 # Only heavy real sites reproduce the dead-fling case; a synthetic page will not.
 #
 # ---
-diff -ruN --no-dereference sq-A/Source/WebCore/platform/ScrollAnimationKinetic.cpp sq-B/Source/WebCore/platform/ScrollAnimationKinetic.cpp
+diff --git a/Source/WebCore/platform/ScrollAnimationKinetic.cpp b/Source/WebCore/platform/ScrollAnimationKinetic.cpp
 --- a/Source/WebCore/platform/ScrollAnimationKinetic.cpp
 +++ b/Source/WebCore/platform/ScrollAnimationKinetic.cpp
 @@ -29,6 +29,11 @@
@@ -75,7 +75,7 @@ diff -ruN --no-dereference sq-A/Source/WebCore/platform/ScrollAnimationKinetic.c
  static constexpr double velocityAccumulationFloor = 0.33;
  static constexpr double velocityAccumulationCeil = 1.0;
  static constexpr double velocityAccumulationMax = 6.0;
-@@ -78,8 +101,8 @@
+@@ -78,8 +101,8 @@ WTF_MAKE_TZONE_ALLOCATED_IMPL(ScrollAnimationKinetic);
  ScrollAnimationKinetic::PerAxisData::PerAxisData(double lower, double upper, double initialOffset, double initialVelocity)
      : m_lower(lower)
      , m_upper(upper)
@@ -86,7 +86,7 @@ diff -ruN --no-dereference sq-A/Source/WebCore/platform/ScrollAnimationKinetic.c
      , m_offset(clampTo(initialOffset, lower, upper))
      , m_velocity(initialOffset < lower || initialOffset > upper ? 0 : initialVelocity)
  {
-@@ -91,9 +114,9 @@
+@@ -91,9 +114,9 @@ bool ScrollAnimationKinetic::PerAxisData::animateScroll(Seconds elapsedTime)
      auto lastTime = m_elapsedTime;
      m_elapsedTime = elapsedTime;
  
@@ -98,7 +98,7 @@ diff -ruN --no-dereference sq-A/Source/WebCore/platform/ScrollAnimationKinetic.c
  
      if (m_offset < m_lower) {
          m_velocity = m_lower - m_offset;
-@@ -103,7 +126,18 @@
+@@ -103,7 +126,18 @@ bool ScrollAnimationKinetic::PerAxisData::animateScroll(Seconds elapsedTime)
          m_offset = m_upper;
      }
  
@@ -118,7 +118,7 @@ diff -ruN --no-dereference sq-A/Source/WebCore/platform/ScrollAnimationKinetic.c
          m_offset = round(m_offset);
          m_velocity = 0;
      }
-@@ -118,8 +152,78 @@
+@@ -118,8 +152,78 @@ ScrollAnimationKinetic::ScrollAnimationKinetic(ScrollAnimationClient& client)
  
  ScrollAnimationKinetic::~ScrollAnimationKinetic() = default;
  
@@ -197,7 +197,7 @@ diff -ruN --no-dereference sq-A/Source/WebCore/platform/ScrollAnimationKinetic.c
      m_scrollHistory.removeAllMatching([&event] (PlatformWheelEvent& otherEvent) -> bool {
          return (event.timestamp() - otherEvent.timestamp()) > scrollCaptureThreshold;
      });
-@@ -137,20 +241,56 @@
+@@ -137,20 +241,56 @@ FloatSize ScrollAnimationKinetic::computeVelocity()
      if (m_scrollHistory.isEmpty())
          return { };
  
@@ -259,7 +259,7 @@ diff -ruN --no-dereference sq-A/Source/WebCore/platform/ScrollAnimationKinetic.c
  }
  
  bool ScrollAnimationKinetic::startAnimatedScrollWithInitialVelocity(const FloatPoint& initialOffset, const FloatSize& velocity, const FloatSize& previousVelocity, bool mayHScroll, bool mayVScroll)
-@@ -174,9 +314,21 @@
+@@ -174,9 +314,21 @@ bool ScrollAnimationKinetic::startAnimatedScrollWithInitialVelocity(const FloatP
              double minVelocity = previousVelocity * velocityAccumulationFloor;
              double maxVelocity = previousVelocity * velocityAccumulationCeil;
              double accumulationMultiplier = (velocity - minVelocity) / (maxVelocity - minVelocity);
@@ -282,7 +282,7 @@ diff -ruN --no-dereference sq-A/Source/WebCore/platform/ScrollAnimationKinetic.c
          return velocity;
      };
  
-diff -ruN --no-dereference sq-A/Source/WebKit/Shared/WebWheelEventCoalescer.cpp sq-B/Source/WebKit/Shared/WebWheelEventCoalescer.cpp
+diff --git a/Source/WebKit/Shared/WebWheelEventCoalescer.cpp b/Source/WebKit/Shared/WebWheelEventCoalescer.cpp
 --- a/Source/WebKit/Shared/WebWheelEventCoalescer.cpp
 +++ b/Source/WebKit/Shared/WebWheelEventCoalescer.cpp
 @@ -29,11 +29,23 @@
@@ -309,34 +309,25 @@ diff -ruN --no-dereference sq-A/Source/WebKit/Shared/WebWheelEventCoalescer.cpp 
  // Represents the number of wheel events we can hold in the queue before we start pushing them preemptively.
  constexpr unsigned wheelEventQueueSizeThreshold = 10;
  
-@@ -57,9 +69,21 @@
-         return false;
+@@ -58,7 +70,13 @@ bool WebWheelEventCoalescer::canCoalesce(const WebWheelEvent& a, const WebWheelE
      if (a.granularity() != b.granularity())
          return false;
--#if PLATFORM(COCOA)
+ #if PLATFORM(COCOA) || PLATFORM(GTK) || USE(LIBWPE) || ENABLE(WPE_PLATFORM)
 -    if (a.phase() != b.phase())
-+#if PLATFORM(COCOA) || PLATFORM(GTK) || USE(LIBWPE) || ENABLE(WPE_PLATFORM)
 +    // Events in different scrolling phases must never coalesce. On WPE the touch
 +    // gesture recogniser emits Changed-phase motion events and a final Ended-phase
 +    // event (zero delta) that marks the gesture boundary the kinetic fling is armed
-+    // from. Upstream gates this check to Cocoa, so on WPE a whole flick's motion
-+    // events plus the Ended event merged into ONE event carrying the merged delta and
-+    // Phase::Ended — the fling then saw a single sample, zero time span, and computed
-+    // zero velocity, so busy pages (franceinfo.fr) stopped dead under the finger
-+    // instead of coasting. Device-traced: "COALESCE 9 events -> 1 ... endOfNonMomentum=1
-+    // historySize=0". phase() is carried on all these ports, so apply the guard here.
-+    // WEBKIT_WHEEL_COALESCE_PHASE_SPLIT=0 restores the upstream (Cocoa-only) behaviour.
++    // from; merging them gave the fling a single sample and zero velocity.
++    // Upstream 2.54.4 applies this guard on WPE itself; we keep only the
++    // WEBKIT_WHEEL_COALESCE_PHASE_SPLIT=0 kill switch.
 +    if (wheelCoalescePhaseSplitEnabled() && a.phase() != b.phase())
          return false;
-+#endif
-+#if PLATFORM(COCOA)
      if (a.momentumPhase() != b.momentumPhase())
          return false;
- #endif
-diff -ruN --no-dereference sq-A/Source/WebKit/UIProcess/API/libwpe/TouchGestureController.cpp sq-B/Source/WebKit/UIProcess/API/libwpe/TouchGestureController.cpp
+diff --git a/Source/WebKit/UIProcess/API/libwpe/TouchGestureController.cpp b/Source/WebKit/UIProcess/API/libwpe/TouchGestureController.cpp
 --- a/Source/WebKit/UIProcess/API/libwpe/TouchGestureController.cpp
 +++ b/Source/WebKit/UIProcess/API/libwpe/TouchGestureController.cpp
-@@ -52,6 +52,7 @@
+@@ -52,6 +52,7 @@ TouchGestureController::EventVariant TouchGestureController::handleEvent(const s
          m_start = { true, touchPoint->time, touchPoint->x, touchPoint->y };
          m_offset = { touchPoint->x, touchPoint->y };
          m_xAxisLockBroken = m_yAxisLockBroken = false;
@@ -344,7 +335,7 @@ diff -ruN --no-dereference sq-A/Source/WebKit/UIProcess/API/libwpe/TouchGestureC
          break;
      case wpe_input_touch_event_type_motion:
      {
-@@ -81,7 +82,16 @@
+@@ -81,7 +82,16 @@ TouchGestureController::EventVariant TouchGestureController::handleEvent(const s
          case GesturedEvent::Axis:
          {
              AxisEvent generatedEvent;
@@ -362,10 +353,10 @@ diff -ruN --no-dereference sq-A/Source/WebKit/UIProcess/API/libwpe/TouchGestureC
  
  #if WPE_CHECK_VERSION(1, 5, 0)
              generatedEvent.event.base = {
-diff -ruN --no-dereference sq-A/Source/WebKit/UIProcess/API/libwpe/TouchGestureController.h sq-B/Source/WebKit/UIProcess/API/libwpe/TouchGestureController.h
+diff --git a/Source/WebKit/UIProcess/API/libwpe/TouchGestureController.h b/Source/WebKit/UIProcess/API/libwpe/TouchGestureController.h
 --- a/Source/WebKit/UIProcess/API/libwpe/TouchGestureController.h
 +++ b/Source/WebKit/UIProcess/API/libwpe/TouchGestureController.h
-@@ -86,6 +86,11 @@
+@@ -86,6 +86,11 @@ private:
  
      bool m_xAxisLockBroken { false };
      bool m_yAxisLockBroken { false };

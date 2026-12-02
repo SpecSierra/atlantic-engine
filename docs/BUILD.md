@@ -13,7 +13,7 @@ All pins live in `versions.env`; nothing should hard-code a version.
 | Item | Pin |
 |---|---|
 | SFOS sysroot / target | `5.1.0.11` |
-| WPE WebKit | `2.54.2` |
+| WPE WebKit | `2.54.4` |
 | libwpe | `1.17.0` |
 | WPEBackend-fdo | `1.17.0` |
 | libepoxy | `1.5.11` (patched) |
@@ -193,7 +193,8 @@ as `SFOS_LIBDIR` (its `defaults.pri`).
   stack **sequentially** — isolated dry-runs give false failures. Triple-check
   sonames: the triple lives in `Source/cmake/OptionsWPE.cmake`
   (`CALCULATE_LIBRARY_VERSIONS_FROM_LIBTOOL_TRIPLE`, `(current-age).age.revision`).
-  2.54.2 = `12 5 11` → `libWPEWebKit-2.0.so.1.11.5` (2.54.1 was `12 4 11` →
+  2.54.4 = `12 7 11` → `libWPEWebKit-2.0.so.1.11.7` (2.54.2 was `12 5 11` →
+  `.so.1.11.5`, 2.54.1 was `12 4 11` →
   `.so.1.11.4`); the `.so.1` soname that dependents bind to is unchanged, and
   nothing in packaging hardcodes the versioned filename.
 

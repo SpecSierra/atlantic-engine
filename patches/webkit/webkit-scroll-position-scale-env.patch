@@ -16,7 +16,6 @@
 #
 # ---
 diff --git a/Source/WebCore/page/scrolling/ThreadedScrollingTreeScrollingNodeDelegate.cpp b/Source/WebCore/page/scrolling/ThreadedScrollingTreeScrollingNodeDelegate.cpp
-index af936b00..4b65722c 100644
 --- a/Source/WebCore/page/scrolling/ThreadedScrollingTreeScrollingNodeDelegate.cpp
 +++ b/Source/WebCore/page/scrolling/ThreadedScrollingTreeScrollingNodeDelegate.cpp
 @@ -26,6 +26,8 @@
@@ -28,8 +27,8 @@ index af936b00..4b65722c 100644
  #if ENABLE(ASYNC_SCROLLING) && ENABLE(SCROLLING_THREAD)
  
  #include "ScrollExtents.h"
-@@ -219,9 +221,29 @@ void ThreadedScrollingTreeScrollingNodeDelegate::removeWheelEventTestCompletionD
-     scrollingTree()->removeWheelEventTestCompletionDeferralForReason(scrollingNode()->scrollingNodeID(), reason);
+@@ -227,9 +229,29 @@ void ThreadedScrollingTreeScrollingNodeDelegate::removeWheelEventTestCompletionD
+     scrollingTree->removeWheelEventTestCompletionDeferralForReason(scrollingNode()->scrollingNodeID(), reason);
  }
  
 +// WEBKIT_SCROLL_POSITION_SCALE=<device px per CSS px, 1..8>: snap scrolling-

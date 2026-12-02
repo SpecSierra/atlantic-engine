@@ -89,8 +89,8 @@ Any future merge or removal should be proven, not argued —
    the hash returns to the old one — that proves the delta is exactly the
    intended patches and nothing else.
 
-Current stack hash (50 patches, 2.54.2):
-`52da228e3d0e39156ea6bee87d6ebdac0b7ccda7031b6f504a2add9939c7e558`
+Current stack hash (50 patches, 2.54.4):
+`23c100a1299af50fb342be6067fecdbfb12ac295ae977c583a2dc9ac961962ea`
 
 Hashes recorded before 2.54 are not comparable with this one: the script used to
 hash the `diff -ruN <base> <tree>` header lines, which carry absolute WORKDIR

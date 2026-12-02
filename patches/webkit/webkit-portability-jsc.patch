@@ -10540,7 +10540,7 @@ diff --git a/Source/JavaScriptCore/jit/JITWorklistInlines.h b/Source/JavaScriptC
 diff --git a/Source/JavaScriptCore/jit/JITWorklistThread.cpp b/Source/JavaScriptCore/jit/JITWorklistThread.cpp
 --- a/Source/JavaScriptCore/jit/JITWorklistThread.cpp
 +++ b/Source/JavaScriptCore/jit/JITWorklistThread.cpp
-@@ -24,6 +24,7 @@
+@@ -25,6 +25,7 @@
   */
  
  #include "config.h"
@@ -11117,7 +11117,7 @@ diff --git a/Source/JavaScriptCore/wasm/WasmIPIntGenerator.cpp b/Source/JavaScri
 +#include <wtf/Platform.h>
  #include "WasmIPIntGenerator.h"
  #include <cstdint>
- 
+ #include <limits>
 diff --git a/Source/JavaScriptCore/wasm/WasmIPIntPlan.cpp b/Source/JavaScriptCore/wasm/WasmIPIntPlan.cpp
 --- a/Source/JavaScriptCore/wasm/WasmIPIntPlan.cpp
 +++ b/Source/JavaScriptCore/wasm/WasmIPIntPlan.cpp
@@ -11679,7 +11679,7 @@ diff --git a/Source/JavaScriptCore/wasm/WasmValueLocation.cpp b/Source/JavaScrip
 diff --git a/Source/JavaScriptCore/wasm/WasmWorklist.cpp b/Source/JavaScriptCore/wasm/WasmWorklist.cpp
 --- a/Source/JavaScriptCore/wasm/WasmWorklist.cpp
 +++ b/Source/JavaScriptCore/wasm/WasmWorklist.cpp
-@@ -24,6 +24,7 @@
+@@ -25,6 +25,7 @@
   */
  
  #include "config.h"

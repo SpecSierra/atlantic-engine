@@ -11,7 +11,7 @@ Most pins live in `versions.env`. The exceptions are called out explicitly.
 
 | Component | Version | Pinned in | Upstream |
 |---|---|---|---|
-| WPE WebKit | 2.54.2 | `versions.env` (`LEGACY_WPEWEBKIT_VERSION`, `TARGET_WPEWEBKIT_VERSION`) + `rpm/wpewebkit2.spec` `Version:` | <https://wpewebkit.org/releases/> |
+| WPE WebKit | 2.54.4 | `versions.env` (`LEGACY_WPEWEBKIT_VERSION`, `TARGET_WPEWEBKIT_VERSION`) + `rpm/wpewebkit2.spec` `Version:` | <https://wpewebkit.org/releases/> |
 | libwpe | 1.17.0 | `versions.env` + `rpm/libwpe.spec` | <https://github.com/WebPlatformForEmbedded/libwpe> |
 | WPEBackend-fdo | 1.17.0 | `versions.env` + `rpm/wpebackend-fdo.spec` | <https://github.com/Igalia/WPEBackend-fdo> |
 | libepoxy | 1.5.11 | `versions.env` + `rpm/libepoxy.spec` | <https://github.com/anholt/libepoxy> |
@@ -160,7 +160,7 @@ Brave Search. Static, only needs touching if the endpoint changes.
 
 | Component | Ours | Upstream | Action |
 |---|---|---|---|
-| WPE WebKit | 2.54.2 | 2.54.2 | ✅ current — bumped 2026-10-25 (2.54.1 CI-green run 37787359412, released as 1.6.0, never device-verified); 2.54.2 not yet built or device-verified |
+| WPE WebKit | 2.54.4 | 2.54.4 | ✅ current — bumped 2026-12-02 from 2.54.2 (8 patches refreshed; 2.54.2 CI-green run 40212810409); 2.54.4 not yet built or device-verified |
 | libwpe | 1.17.0 @ `445a0b55` | main; latest tag 1.16.3 | ✅ pinned 2026-08-18 |
 | WPEBackend-fdo | 1.17.0 @ `84492327` | main; latest tag 1.16.1 | ✅ pinned 2026-08-18 |
 | libepoxy | 1.5.11 @ `1b6d7db1` | main; latest tag 1.5.10 | ✅ pinned 2026-08-18 |
